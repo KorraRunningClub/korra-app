@@ -8,7 +8,7 @@ export const metadata = { title: "Loja e estoque · Korrá Running Club" };
 type Item = { id: string; produto: string; nome: string; quantidade: number; ordem: number };
 type Pedido = {
   id: string; codigo: string; criado_em: string; nome: string; telefone: string | null; item_nome: string;
-  quantidade: number; valor: number; observacao: string | null; status: string; finalizado_em: string | null; pago_em: string | null;
+  quantidade: number; valor: number; observacao: string | null; status: string; finalizado_em: string | null; pago_em: string | null; estoque_baixado?: boolean;
   pedido_itens: { estoque_item_id: string | null; descricao: string }[];
 };
 type Mov = { id: string; data: string; tipo: TipoMov; descricao: string | null; valor: number };
@@ -19,8 +19,8 @@ const OK: Record<string, string> = {
   contagem: "Contagem salva.",
   movimento: "Lançamento salvo no caixa da loja.",
   apagado: "Removido.",
-  pago: "Pix confirmado: a venda entrou no caixa. Agora é só entregar.",
-  entregue: "Pedido entregue: as peças saíram do estoque.",
+  pago: "Pix confirmado: a venda entrou no caixa e as peças saíram do estoque. Agora é só entregar.",
+  entregue: "Pedido entregue.",
   cancelado: "Pedido cancelado. As peças voltaram a ficar disponíveis.",
 };
 const ERRO: Record<string, string> = {
@@ -43,16 +43,17 @@ export default async function LojaAdmin({ searchParams }: { searchParams: Promis
   const [{ data: itensRaw }, { data: movRaw }, { data: pedRaw }] = await Promise.all([
     supabase.from("estoque_itens").select("id, produto, nome, quantidade, ordem").order("ordem").order("nome"),
     supabase.from("loja_movimentos").select("id, data, tipo, descricao, valor").order("data", { ascending: false }).order("criado_em", { ascending: false }),
-    supabase.from("pedidos").select("id, codigo, criado_em, nome, telefone, item_nome, quantidade, valor, observacao, status, finalizado_em, pago_em, pedido_itens(estoque_item_id, descricao)")
+    supabase.from("pedidos").select("id, codigo, criado_em, nome, telefone, item_nome, quantidade, valor, observacao, status, finalizado_em, pago_em, estoque_baixado, pedido_itens(estoque_item_id, descricao)")
       .order("criado_em", { ascending: false }).limit(60),
   ]);
   const pedidos = (pedRaw ?? []) as Pedido[];
   const aguardando = pedidos.filter((p) => p.status === "pendente");
   const pagos = pedidos.filter((p) => p.status === "pago");
-  const pendentes = [...aguardando, ...pagos]; // peças reservadas
+  const pendentes = [...aguardando, ...pagos];
   const finalizados = pedidos.filter((p) => p.status === "entregue" || p.status === "cancelado").slice(0, 15);
   const reservado = new Map<string, number>();
-  for (const p of pendentes) for (const it of p.pedido_itens) if (it.estoque_item_id) reservado.set(it.estoque_item_id, (reservado.get(it.estoque_item_id) ?? 0) + 1);
+  // reservadas = pedidos cujas peças ainda não saíram do estoque (aguardando Pix)
+  for (const p of pendentes.filter((x) => !x.estoque_baixado)) for (const it of p.pedido_itens) if (it.estoque_item_id) reservado.set(it.estoque_item_id, (reservado.get(it.estoque_item_id) ?? 0) + 1);
   const totReservado = [...reservado.values()].reduce((a, b) => a + b, 0);
   const quandoBR = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const zap = (t: string | null) => {
@@ -94,7 +95,7 @@ export default async function LojaAdmin({ searchParams }: { searchParams: Promis
 
           {/* PEDIDOS */}
           <h2 id="pedidos" style={{ marginTop: 56, fontSize: "clamp(26px,3.4vw,36px)" }}>Pedidos</h2>
-          <p className="regra" style={{ marginTop: 8 }}>Pedidos feitos pelo site. Quando chegar o comprovante no WhatsApp, clique em “Pix recebido” (a venda entra no caixa). Ao entregar as peças, clique em “Entregue” (saem do estoque). Até lá, as peças ficam reservadas.</p>
+          <p className="regra" style={{ marginTop: 8 }}>Pedidos feitos pelo site. Quando chegar o comprovante no WhatsApp, clique em “Pix recebido”: a venda entra no caixa e as peças saem do estoque na hora. Depois, ao entregar, clique em “Entregue”. Enquanto o Pix não chega, as peças ficam reservadas.</p>
           {pendentes.length === 0 && <p className="msg" style={{ marginTop: 14 }}>Nenhum pedido em aberto.</p>}
           {[
             { titulo: "Aguardando comprovante do Pix", lista: aguardando },
@@ -162,7 +163,7 @@ export default async function LojaAdmin({ searchParams }: { searchParams: Promis
           ) : (
             <form action="/treinador/loja/acao" method="post" style={{ marginTop: 16 }}>
               <input type="hidden" name="acao" value="contagem" />
-              <p className="regra">Faça a contagem e digite a quantidade de cada peça que está com você (incluindo as reservadas). Depois clique em “Salvar contagem”. “Reserv.” = peças em pedidos pendentes; em vermelho, faltam peças para atender.</p>
+              <p className="regra">Faça a contagem e digite a quantidade de cada peça que está com você (incluindo as reservadas). Depois clique em “Salvar contagem”. “Reserv.” = peças em pedidos aguardando o Pix; em vermelho, faltam peças para atender.</p>
               <div style={{ overflowX: "auto", marginTop: 12 }}>
                 <table className="tabela matriz">
                   <thead>
