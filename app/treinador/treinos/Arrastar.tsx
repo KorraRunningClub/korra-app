@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 
 // Arrastar e soltar treinos entre pastas e fases da biblioteca (no computador).
-type Destino = { fase?: string; tipo?: string; subtipo?: string | null; rotulo: string };
+type Destino = { fase?: string; distancia?: string; tipo?: string; subtipo?: string | null; rotulo: string };
 type Arraste = { id: string; tipo: string; nome: string };
 type Ctx = { arraste: Arraste | null; setArraste: (a: Arraste | null) => void; soltar: (d: Destino, x: number, y: number) => void };
 const C = createContext<Ctx | null>(null);
@@ -24,7 +24,7 @@ export function ArrastarProvider({ children }: { children: React.ReactNode }) {
     try {
       const r = await fetch("/treinador/treinos/mover", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: pend.a.id, acao, fase: pend.d.fase, tipo: pend.d.tipo, subtipo: pend.d.subtipo }),
+        body: JSON.stringify({ id: pend.a.id, acao, fase: pend.d.fase, distancia: pend.d.distancia, tipo: pend.d.tipo, subtipo: pend.d.subtipo }),
       });
       if (!r.ok) throw new Error();
       setPend(null);

@@ -6,6 +6,9 @@ export const FASES_TREINO = {
   polimento: { nome: "Polimento", desc: "Menos volume, intensidade mantida, chegar descansado." },
 } as const;
 export type FaseTreino = keyof typeof FASES_TREINO;
+export const DISTANCIAS_TREINO = { "3k": "3000 m", "5k": "5000 m", "10k": "10000 m", "21k": "21 km", "42k": "42 km" } as const;
+export type DistanciaTreino = keyof typeof DISTANCIAS_TREINO;
+export const ehDistTreino = (v: unknown): v is DistanciaTreino => typeof v === "string" && v in DISTANCIAS_TREINO;
 export const NIVEIS = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado", todos: "Todos os níveis" } as const;
 export type Nivel = keyof typeof NIVEIS;
 
@@ -39,7 +42,7 @@ export type Estrutura = {
 };
 export type Serie = Bloco & { series: number; series_max?: number | null; descanso_s?: number | null; descanso_max_s?: number | null; descanso_depois_s?: number | null };
 export type TreinoModelo = {
-  id: string; fase: FaseTreino; nivel: Nivel; nome: string; tipo: TipoTreino; subtipo: Subtipo | null;
+  id: string; fase: FaseTreino; distancia?: DistanciaTreino | null; nivel: Nivel; nome: string; tipo: TipoTreino; subtipo: Subtipo | null;
   estrutura: Estrutura; obs: string | null; ordem: number;
 };
 

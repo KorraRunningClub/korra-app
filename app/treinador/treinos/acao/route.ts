@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessao } from "@/lib/supabase/server";
-import { FASES_TREINO, NIVEIS, SUBTIPOS, TIPOS, UNIDADES, type Bloco, type Estrutura, type Serie } from "@/lib/biblioteca";
+import { FASES_TREINO, NIVEIS, ehDistTreino, SUBTIPOS, TIPOS, UNIDADES, type Bloco, type Estrutura, type Serie } from "@/lib/biblioteca";
 
 const txt = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 const numero = (v: string) => { const x = Number(v.replace(",", ".")); return Number.isFinite(x) && x > 0 ? x : null; };
@@ -18,8 +18,10 @@ function segundos(v: string): number | null {
 export async function POST(request: NextRequest) {
   const form = await request.formData();
   const fase = txt(form.get("fase"), 20);
+  const distForm = txt(form.get("dist"), 4);
+  const dist = ehDistTreino(distForm) ? distForm : "10k";
   const atleta = txt(form.get("atleta"), 40);
-  const ir = (q: string) => NextResponse.redirect(new URL(`/treinador/treinos?fase=${fase in FASES_TREINO ? fase : "base"}${atleta ? `&atleta=${atleta}` : ""}${q}`, request.url), { status: 303 });
+  const ir = (q: string) => NextResponse.redirect(new URL(`/treinador/treinos?dist=${dist}&fase=${fase in FASES_TREINO ? fase : "base"}${atleta ? `&atleta=${atleta}` : ""}${q}`, request.url), { status: 303 });
   const sessao = await getSessao();
   if (!sessao || sessao.perfil?.papel !== "treinador") return NextResponse.redirect(new URL("/entrar", request.url), { status: 303 });
   const db = sessao.supabase.from("treinos_modelo");
@@ -35,7 +37,7 @@ export async function POST(request: NextRequest) {
     if (acao === "copiar") {
       const { data: t } = await db.select("*").eq("id", id).maybeSingle();
       if (!t) return ir("&erro=salvar");
-      const { error } = await db.insert({ fase: t.fase, tipo: t.tipo, subtipo: t.subtipo, nivel: t.nivel, estrutura: t.estrutura, obs: t.obs, ordem: t.ordem, nome: `${t.nome} (cópia)`.slice(0, 80) });
+      const { error } = await db.insert({ fase: t.fase, ...(t.distancia ? { distancia: t.distancia } : {}), tipo: t.tipo, subtipo: t.subtipo, nivel: t.nivel, estrutura: t.estrutura, obs: t.obs, ordem: t.ordem, nome: `${t.nome} (cópia)`.slice(0, 80) });
       if (error) throw error;
       return ir("&ok=copiado");
     }
@@ -102,7 +104,7 @@ export async function POST(request: NextRequest) {
       estrutura = { principal: p };
     }
     const nome = txt(form.get("nome"), 80) || (subtipo ? SUBTIPOS[subtipo as keyof typeof SUBTIPOS] : TIPOS[tipo as keyof typeof TIPOS]);
-    const linha = { fase, nivel, nome, tipo, subtipo, estrutura, obs: txt(form.get("obs"), 500) || null };
+    const linha = { fase, distancia: dist, nivel, nome, tipo, subtipo, estrutura, obs: txt(form.get("obs"), 500) || null };
     const { error } = form.get("acao") === "editar" ? await db.update(linha).eq("id", id) : await db.insert(linha);
     if (error) throw error;
     return ir("&ok=salvo");

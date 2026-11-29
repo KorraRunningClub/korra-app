@@ -7,8 +7,7 @@ import { BotaoConfirmar } from "./BotaoConfirmar";
 import { ArrastarProvider, Arrastavel, Soltavel } from "./Arrastar";
 import {
   FASES_TREINO, NIVEIS, SUBTIPOS, TIPOS, descansoTxt, qtd, seriesDo, seriesTxt, tempoNoPace, tempoTxt, totalSerie, zonaNome,
-  type Bloco, type FaseTreino, type TreinoModelo,
-} from "@/lib/biblioteca";
+  type Bloco, type FaseTreino, type TreinoModelo, DISTANCIAS_TREINO, ehDistTreino, type DistanciaTreino } from "@/lib/biblioteca";
 import { calcularZonas, mmss, type Teste } from "@/lib/zonas";
 
 export const metadata = { title: "Biblioteca de treinos · Korrá Running Club" };
@@ -17,13 +16,14 @@ const OK: Record<string, string> = { salvo: "Treino salvo na biblioteca.", apaga
 const ERRO: Record<string, string> = { dados: "Confira os blocos do treino (quanto, unidade e zona).", tabela: "Falta rodar o SQL da biblioteca no Supabase.", lixeira: "Falta rodar o SQL da lixeira (0036) no Supabase. O treino não foi removido.", salvar: "Não conseguimos salvar. Tente de novo." };
 const ORDEM_NIVEL = { iniciante: 0, intermediario: 1, avancado: 2, todos: 3 } as const;
 
-export default async function Biblioteca({ searchParams }: { searchParams: Promise<{ fase?: string; atleta?: string; editar?: string; novo?: string; tipo?: string; subtipo?: string; ok?: string; erro?: string }> }) {
+export default async function Biblioteca({ searchParams }: { searchParams: Promise<{ dist?: string; fase?: string; atleta?: string; editar?: string; novo?: string; tipo?: string; subtipo?: string; ok?: string; erro?: string }> }) {
   const sessao = await getSessao();
   if (!sessao) redirect("/entrar?voltar=/treinador/treinos");
   if (sessao.perfil?.papel !== "treinador") redirect("/aluno");
   const { supabase, perfil } = sessao;
   const q = await searchParams;
   const fase: FaseTreino = q.fase && q.fase in FASES_TREINO ? (q.fase as FaseTreino) : "base";
+  const dist: DistanciaTreino = ehDistTreino(q.dist) ? q.dist : "10k";
 
   const [{ data: tr }, { data: alunos }] = await Promise.all([
     supabase.from("treinos_modelo").select("*").order("ordem").order("nome"),
@@ -32,7 +32,8 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
   const validos = ((tr ?? []) as (TreinoModelo & { apagado_em?: string | null })[]).filter((t) => t.estrutura && Object.keys(t.estrutura).length);
   const todos = validos.filter((t) => !t.apagado_em);
   const lixeira = validos.filter((t) => t.apagado_em).sort((a, b) => String(b.apagado_em).localeCompare(String(a.apagado_em)));
-  const daFase = todos.filter((t) => t.fase === fase);
+  const daDist = todos.filter((t) => (t.distancia ?? "10k") === dist);
+  const daFase = daDist.filter((t) => t.fase === fase);
   const editando = q.editar ? todos.find((t) => t.id === q.editar) ?? null : null;
   const novo = q.novo === "1";
 
@@ -44,7 +45,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
     if (t) zonasAtleta = calcularZonas(t.teste, t.tempo_s);
     nomeAtleta = (alunos ?? []).find((a) => a.id === q.atleta)?.nome ?? "";
   }
-  const base = `/treinador/treinos?fase=${fase}${q.atleta ? `&atleta=${q.atleta}` : ""}`;
+  const base = `/treinador/treinos?dist=${dist}&fase=${fase}${q.atleta ? `&atleta=${q.atleta}` : ""}`;
 
   // um bloco do treino com o pace do atleta (se escolhido)
   const linhaBloco = (b: Bloco, prefixo?: string) => {
@@ -70,17 +71,27 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
           {q.erro && <p className="msg erro" style={{ marginTop: 14 }}>{ERRO[q.erro] ?? "Algo deu errado."}</p>}
 
           <ArrastarProvider>
+          <div className="dist-abas" role="tablist" aria-label="Distância da prova">
+            {Object.entries(DISTANCIAS_TREINO).map(([k, nome]) => (
+              <Soltavel key={k} destino={{ distancia: k, fase, rotulo: `${nome} › ${FASES_TREINO[fase].nome}` }} className="aba-alvo">
+                <Link role="tab" aria-selected={dist === k} className={`dist-aba${dist === k ? " ativa" : ""}`}
+                  href={`/treinador/treinos?dist=${k}&fase=${fase}${q.atleta ? `&atleta=${q.atleta}` : ""}`}>
+                  {nome}<span className="pasta-conta">{todos.filter((t) => (t.distancia ?? "10k") === k).length}</span>
+                </Link>
+              </Soltavel>
+            ))}
+          </div>
           <div className="bib-topo">
             <div className="forum-abas" role="tablist">
               {Object.entries(FASES_TREINO).map(([k, f]) => (
-                <Soltavel key={k} destino={{ fase: k, rotulo: f.nome }} className="aba-alvo">
+                <Soltavel key={k} destino={{ fase: k, distancia: dist, rotulo: `${DISTANCIAS_TREINO[dist]} › ${f.nome}` }} className="aba-alvo">
                   <Link role="tab" aria-selected={fase === k} className={`forum-aba${fase === k ? " ativa" : ""}`}
-                    href={`/treinador/treinos?fase=${k}${q.atleta ? `&atleta=${q.atleta}` : ""}`}>{f.nome}</Link>
+                    href={`/treinador/treinos?dist=${dist}&fase=${k}${q.atleta ? `&atleta=${q.atleta}` : ""}`}>{f.nome}</Link>
                 </Soltavel>
               ))}
             </div>
             <form method="get" action="/treinador/treinos" className="bib-atleta">
-              <input type="hidden" name="fase" value={fase} />
+              <input type="hidden" name="fase" value={fase} /><input type="hidden" name="dist" value={dist} />
               <select name="atleta" defaultValue={q.atleta ?? ""} aria-label="Atleta">
                 <option value="">Paces de um atleta…</option>
                 {(alunos ?? []).map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
@@ -92,14 +103,14 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
             {q.atleta && (zonasAtleta ? ` Paces de ${nomeAtleta} (VDOT ${zonasAtleta.vdot.toFixed(1).replace(".", ",")}).` : ` ${nomeAtleta} ainda não tem teste lançado.`)}
           </p>
           <Link className="btn btn-primary" href={`${base}&novo=1`} style={{ marginTop: 14, display: "inline-block" }}>+ Novo treino</Link>
-          <p className="regra so-pc-bloco" style={{ marginTop: 10 }}>Dica: arraste um treino para outra pasta ou para a aba de outra fase e escolha <b>Copiar aqui</b> ou <b>Mover aqui</b>.</p>
+          <p className="regra so-pc-bloco" style={{ marginTop: 10 }}>Dica: arraste um treino para outra pasta, para a aba de outra fase ou de outra distância e escolha <b>Copiar aqui</b> ou <b>Mover aqui</b>.</p>
 
           <div className="pastas">
             {(["regenerativo", "rodagem", "intervalado", "longo"] as const).map((tp) => {
               const doTipo = daFase.filter((t) => t.tipo === tp);
               const subpastas = tp === "intervalado" ? (Object.keys(SUBTIPOS) as (keyof typeof SUBTIPOS)[]) : [null];
               return (
-                <Soltavel key={tp} destino={tp === "intervalado" ? { fase, rotulo: "" } : { fase, tipo: tp, rotulo: `${FASES_TREINO[fase].nome} › ${TIPOS[tp]}` }} className={tp === "intervalado" ? "sem-alvo" : undefined}>
+                <Soltavel key={tp} destino={tp === "intervalado" ? { fase, rotulo: "" } : { fase, tipo: tp, distancia: dist, rotulo: `${DISTANCIAS_TREINO[dist]} › ${FASES_TREINO[fase].nome} › ${TIPOS[tp]}` }} className={tp === "intervalado" ? "sem-alvo" : undefined}>
                 <details className="pasta" open={doTipo.length > 0}>
                   <summary>
                     <span className="pasta-icone" aria-hidden="true">📁</span> {TIPOS[tp]} <span className="pasta-conta">{doTipo.length}</span>
@@ -139,12 +150,12 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                       <div className="ev-admin">
                         <Link className="btn-link" href={`${base}&editar=${t.id}`}>Editar</Link>
                         <form action="/treinador/treinos/acao" method="post">
-                          <input type="hidden" name="acao" value="apagar" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="fase" value={fase} />
+                          <input type="hidden" name="acao" value="apagar" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="fase" value={fase} /><input type="hidden" name="dist" value={dist} />
                           {q.atleta && <input type="hidden" name="atleta" value={q.atleta} />}
                           <BotaoConfirmar texto="Remover" pergunta={`Tem certeza que quer remover "${t.nome}"? Ele vai para a lixeira e dá para restaurar depois.`} />
                         </form>
                         <form action="/treinador/treinos/acao" method="post">
-                          <input type="hidden" name="acao" value="copiar" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="fase" value={fase} />
+                          <input type="hidden" name="acao" value="copiar" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="fase" value={fase} /><input type="hidden" name="dist" value={dist} />
                           {q.atleta && <input type="hidden" name="atleta" value={q.atleta} />}
                           <button className="btn-link" type="submit">Copiar</button>
                         </form>
@@ -158,7 +169,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                         </>
                       );
                       return sub ? (
-                        <Soltavel key={sub} destino={{ fase, tipo: tp, subtipo: sub, rotulo: `${FASES_TREINO[fase].nome} › ${SUBTIPOS[sub]}` }}>
+                        <Soltavel key={sub} destino={{ fase, distancia: dist, tipo: tp, subtipo: sub, rotulo: `${DISTANCIAS_TREINO[dist]} › ${FASES_TREINO[fase].nome} › ${SUBTIPOS[sub]}` }}>
                           <details className="pasta sub" open={lista.length > 0}>
                             <summary><span className="pasta-icone" aria-hidden="true">📂</span> {SUBTIPOS[sub]} <span className="pasta-conta">{lista.length}</span></summary>
                             <div className="pasta-corpo">{conteudo}</div>
@@ -181,14 +192,14 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                 <ul className="lixeira-lista">
                   {lixeira.map((t) => (
                     <li key={t.id}>
-                      <span><b>{t.nome}</b> · {FASES_TREINO[t.fase]?.nome} · {NIVEIS[t.nivel]}<br /><span className="regra">Removido em {new Date(String(t.apagado_em)).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</span></span>
+                      <span><b>{t.nome}</b> · {DISTANCIAS_TREINO[t.distancia ?? "10k"]} · {FASES_TREINO[t.fase]?.nome} · {NIVEIS[t.nivel]}<br /><span className="regra">Removido em {new Date(String(t.apagado_em)).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</span></span>
                       <span className="ev-admin">
                         <form action="/treinador/treinos/acao" method="post">
-                          <input type="hidden" name="acao" value="restaurar" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="fase" value={fase} />
+                          <input type="hidden" name="acao" value="restaurar" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="fase" value={fase} /><input type="hidden" name="dist" value={dist} />
                           <button className="btn-link" type="submit">Restaurar</button>
                         </form>
                         <form action="/treinador/treinos/acao" method="post">
-                          <input type="hidden" name="acao" value="apagar_de_vez" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="fase" value={fase} />
+                          <input type="hidden" name="acao" value="apagar_de_vez" /><input type="hidden" name="id" value={t.id} /><input type="hidden" name="fase" value={fase} /><input type="hidden" name="dist" value={dist} />
                           <BotaoConfirmar texto="Apagar de vez" pergunta={`Apagar "${t.nome}" de vez? Isso não tem volta.`} />
                         </form>
                       </span>
@@ -206,7 +217,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
             <div className="modal modal-largo" role="dialog" aria-modal="true" aria-label={editando ? "Editar treino" : "Novo treino"}>
               <Link className="modal-x" href={base} aria-label="Fechar">×</Link>
               <h2>{editando ? "Editar treino" : "Novo treino"}</h2>
-              <FormTreino treino={editando} fase={fase} atleta={q.atleta} voltar={base} tipoInicial={q.tipo} subtipoInicial={q.subtipo} />
+              <FormTreino treino={editando} fase={fase} dist={dist} atleta={q.atleta} voltar={base} tipoInicial={q.tipo} subtipoInicial={q.subtipo} />
             </div>
           </div>
         )}

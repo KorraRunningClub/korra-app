@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FASES_TREINO, NIVEIS, SUBTIPOS, TIPOS, UNIDADES, descansoTxt, seriesDo, type Bloco, type Serie, type TreinoModelo } from "@/lib/biblioteca";
+import { DISTANCIAS_TREINO, FASES_TREINO, NIVEIS, SUBTIPOS, TIPOS, UNIDADES, descansoTxt, seriesDo, type Bloco, type Serie, type TreinoModelo } from "@/lib/biblioteca";
 import { ZONAS_VDOT } from "@/lib/zonas";
 
 function CampoBloco({ prefixo, rotulo, bloco, unidades, zonaPadrao, opcional, children }: {
@@ -31,7 +31,7 @@ function CampoBloco({ prefixo, rotulo, bloco, unidades, zonaPadrao, opcional, ch
 }
 
 // Formulário da biblioteca: o tipo escolhido define quais blocos aparecem.
-export function FormTreino({ treino, fase, atleta, voltar, tipoInicial, subtipoInicial }: { treino: TreinoModelo | null; fase: string; atleta?: string; voltar: string; tipoInicial?: string; subtipoInicial?: string }) {
+export function FormTreino({ treino, fase, dist = "10k", atleta, voltar, tipoInicial, subtipoInicial }: { treino: TreinoModelo | null; fase: string; dist?: string; atleta?: string; voltar: string; tipoInicial?: string; subtipoInicial?: string }) {
   const [tipo, setTipo] = useState<string>(treino?.tipo ?? tipoInicial ?? "intervalado");
   const e = treino?.estrutura ?? {};
   const intervalado = tipo === "intervalado";
@@ -46,7 +46,10 @@ export function FormTreino({ treino, fase, atleta, voltar, tipoInicial, subtipoI
       <input type="hidden" name="acao" value={treino ? "editar" : "criar"} />
       {treino && <input type="hidden" name="id" value={treino.id} />}
       {atleta && <input type="hidden" name="atleta" value={atleta} />}
-      <div className="linha-campos" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
+      <div className="linha-campos" style={{ gridTemplateColumns: "1fr 1fr 1fr 1fr" }}>
+        <div className="field"><label htmlFor="b-dist">Distância</label>
+          <select id="b-dist" name="dist" defaultValue={treino?.distancia ?? dist}>{Object.entries(DISTANCIAS_TREINO).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        </div>
         <div className="field"><label htmlFor="b-tipo">Tipo</label>
           <select id="b-tipo" name="tipo" value={tipo} onChange={(ev) => setTipo(ev.target.value)}>
             {Object.entries(TIPOS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
