@@ -954,3 +954,15 @@ footer.escuro{--bg:var(--verde-2)}
 .arrastar-menu div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .so-pc-bloco{display:none}
 @media (hover:hover) and (pointer:fine){.so-pc-bloco{display:block}}
+/* Ícone de intensidade (zonas) ao lado do nome do atleta */
+.nome-com-zonas{display:inline-flex;align-items:center;gap:6px}
+.izonas{position:relative;display:inline-flex}
+.izonas-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 5px;cursor:pointer;display:inline-grid;place-items:center;line-height:0}
+.izonas-btn:hover{border-color:var(--verde)}
+.izb-1{fill:#7FA6C9}.izb-2{fill:#4E8A4A}.izb-3{fill:#C9A200}.izb-4{fill:#E8622C}.izb-5{fill:#D64541}
+.izonas-btn.vazio .izb{fill:#c9c7b5}
+.izonas-pop{position:fixed;z-index:60;width:270px;max-width:calc(100vw - 40px);background:#fff;color:var(--tinta,#1f251e);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:grid;gap:6px;text-align:left;font-size:14px;font-weight:400}
+.izonas-tit{font-size:15px}
+.izonas-lista{display:grid;gap:4px;margin:4px 0}
+.izonas-linha{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px}
+.izonas-linha .zona-num{width:30px;height:22px;font-size:12px}

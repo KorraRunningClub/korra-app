@@ -5,6 +5,8 @@ import { formatarTelefone, idade } from "@/lib/cadastro";
 import { CATEGORIAS, brl, type Categoria } from "@/lib/despesas";
 import { createAdmin } from "@/lib/supabase/admin";
 import { AnexarComprovante } from "./AnexarComprovante";
+import { IconeZonas } from "@/components/IconeZonas";
+import { zonasDosAlunos } from "@/lib/zonas-alunos";
 
 export const metadata = { title: "Painel do treinador · Korrá Running Club" };
 
@@ -46,6 +48,7 @@ export default async function TreinadorPage({
     .order("nome");
 
   // Datas no fuso de Florianópolis
+  const zonasDe = await zonasDosAlunos(supabase, (alunos ?? []).map((a) => a.id as string)).catch(() => ({} as Awaited<ReturnType<typeof zonasDosAlunos>>));
   const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
   const desde = `${hoje.slice(0, 8)}01`;
   const nomeMes = new Date(`${desde}T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
@@ -107,7 +110,8 @@ export default async function TreinadorPage({
                 {lista.map((a) => (
                   <tr key={a.id}>
                     <td>
-                      <a className="nome-atleta" href={`/treinador/aluno/${a.id}`}>{a.nome ?? "—"}</a>
+                      <span className="nome-com-zonas"><a className="nome-atleta" href={`/treinador/aluno/${a.id}`}>{a.nome ?? "—"}</a>
+                      <IconeZonas resumo={zonasDe[a.id]} nome={a.nome ?? "Atleta"} href={`/treinador/aluno/${a.id}?aba=zonas`} /></span>
                       {!a.cadastro_completo && <div className="sub">cadastro incompleto</div>}
                     </td>
                     <td>

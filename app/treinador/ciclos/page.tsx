@@ -5,6 +5,8 @@ import { CicloProgresso } from "@/components/CicloProgresso";
 import { hojeSP } from "@/lib/semana";
 import { ajustesTexto, calcularCiclo, inicioPadrao } from "@/lib/ciclo";
 import { diasAte, nomeDistancia, type Prova } from "@/lib/provas";
+import { IconeZonas } from "@/components/IconeZonas";
+import { zonasDosAlunos } from "@/lib/zonas-alunos";
 import { MICROCICLOS, TIPOS_QUALIDADE, type SessaoQualidade } from "@/lib/microciclos";
 
 export const metadata = { title: "Ciclos das provas-alvo · Korrá Running Club" };
@@ -34,6 +36,7 @@ export default async function CiclosPage({ searchParams }: { searchParams: Promi
   // treinos (corridas + extras) de todos esses alunos desde o início mais antigo
   const ids = [...new Set(linhas.map((l) => l.user_id))];
   const desde = linhas.map((l) => l.ciclo_inicio ?? inicioPadrao(l.provas.data, l.ciclo_semanas ?? 12)).sort()[0] ?? hoje;
+  const zonasDe = await zonasDosAlunos(supabase, ids).catch(() => ({} as Awaited<ReturnType<typeof zonasDosAlunos>>));
   const porAluno = new Map<string, string[]>();
   const qualidadePor = new Map<string, SessaoQualidade[]>();
   if (ids.length) {
@@ -77,7 +80,8 @@ export default async function CiclosPage({ searchParams }: { searchParams: Promi
                   <div key={l.id} className={`ciclo-card${temCiclo ? "" : " sem"}`}>
                     <div className="ciclo-card-topo">
                       <div>
-                        <a className="ciclo-aluno nome-atleta" href={`/treinador/aluno/${l.user_id}`}>{l.perfis?.nome ?? "Aluno"}</a>
+                        <span className="nome-com-zonas"><a className="ciclo-aluno nome-atleta" href={`/treinador/aluno/${l.user_id}`}>{l.perfis?.nome ?? "Aluno"}</a>
+                        <IconeZonas resumo={zonasDe[l.user_id]} nome={l.perfis?.nome ?? "Atleta"} href={`/treinador/aluno/${l.user_id}?aba=zonas`} /></span>
                         <span className="prova-info">{l.provas.nome} · {l.provas.data.split("-").reverse().join("/")} · {nomeDistancia(l.provas)} · faltam {diasAte(l.provas.data, hoje)} dias</span>
                       </div>
                       {temCiclo ? <span className={`ader-badge ${ader === null ? "neutra" : ader >= 85 ? "otima" : ader >= 65 ? "boa" : "baixa"}`}>{ader === null ? "—" : `${ader}%`}</span> : <span className="ader-badge neutra">sem ciclo</span>}
