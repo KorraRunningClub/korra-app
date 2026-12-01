@@ -2,6 +2,7 @@ export const ABAS = { conteudos: "Conteúdos", dicas: "Dicas" } as const;
 export type Aba = keyof typeof ABAS;
 
 export const CATEGORIAS_FORUM = {
+  comece: { nome: "Comece por aqui", aba: "conteudos" },
   tecnica: { nome: "Técnica e educativos", aba: "conteudos" },
   forca: { nome: "Força e pliometria", aba: "conteudos" },
   fisioterapia: { nome: "Fisioterapia", aba: "dicas" },
