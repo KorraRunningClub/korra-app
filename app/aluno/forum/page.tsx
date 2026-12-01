@@ -8,8 +8,9 @@ export const metadata = { title: "Fórum · Korrá Running Club" };
 
 type Conteudo = {
   id: string; aba: Aba; categoria: CategoriaForum; titulo: string; youtube_id: string;
-  parceiro_nome: string | null; criado_em: string;
+  parceiro_nome: string | null; criado_em: string; liberado?: boolean;
 };
+type Trancado = { id: string; aba: Aba; categoria: CategoriaForum; titulo: string; parceiro_nome: string | null; criado_em: string };
 
 export default async function ForumPage({
   searchParams,
@@ -27,14 +28,24 @@ export default async function ForumPage({
   const cat = cats.find(([k]) => k === q.cat)?.[0];
 
   let itens: Conteudo[] = [];
+  let trancados: Trancado[] = [];
   if (liberado) {
     let consulta = supabase.from("conteudos")
-      .select("id, aba, categoria, titulo, youtube_id, parceiro_nome, criado_em")
+      .select("*")
       .eq("aba", aba).order("criado_em", { ascending: false });
     if (cat) consulta = consulta.eq("categoria", cat);
     const { data } = await consulta;
     itens = (data ?? []) as Conteudo[];
+    if (!treinador) {
+      const { data: tr } = await supabase.rpc("conteudos_trancados", { p_aba: aba });
+      trancados = ((tr ?? []) as Trancado[]).filter((t) => !cat || t.categoria === cat);
+    }
   }
+  // trancados aparecem primeiro ("Em breve"), depois os liberados
+  const cards = [
+    ...trancados.map((t) => ({ ...t, youtube_id: "", trancado: true })),
+    ...itens.map((v) => ({ ...v, trancado: v.liberado === false })),
+  ];
 
   return (
     <>
@@ -69,26 +80,39 @@ export default async function ForumPage({
                 ))}
               </div>
 
-              {itens.length === 0 ? (
+              {cards.length === 0 ? (
                 <p className="msg" style={{ marginTop: 20 }}>
                   Nenhum vídeo aqui ainda.{treinador ? " Publique o primeiro em “+ Publicar vídeo”." : " Em breve tem novidade."}
                 </p>
               ) : (
                 <div className="videos">
-                  {itens.map((v) => (
-                    <Link key={v.id} href={`/aluno/forum/${v.id}`} className="video-card">
-                      <span className="video-thumb">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={thumb(v.youtube_id)} alt="" loading="lazy" />
-                        <span className="play" aria-hidden="true">▶</span>
-                      </span>
-                      <span className="video-info">
-                        <span className="video-cat">{CATEGORIAS_FORUM[v.categoria]?.nome}</span>
-                        <span className="video-titulo">{v.titulo}</span>
-                        <span className="video-meta">{v.parceiro_nome ? `${v.parceiro_nome} · ` : ""}{quando(v.criado_em)}</span>
-                      </span>
-                    </Link>
-                  ))}
+                  {cards.map((v) => {
+                    const corpo = (
+                      <>
+                        <span className={`video-thumb${v.trancado ? " trancada" : ""}`}>
+                          {v.youtube_id ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img src={thumb(v.youtube_id)} alt="" loading="lazy" />
+                          ) : <span className="thumb-vazia" aria-hidden="true" />}
+                          {v.trancado ? (
+                            <span className="cadeado" aria-hidden="true">
+                              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                              <b>{treinador ? "Trancado" : "Em breve"}</b>
+                            </span>
+                          ) : <span className="play" aria-hidden="true">▶</span>}
+                        </span>
+                        <span className="video-info">
+                          <span className="video-cat">{CATEGORIAS_FORUM[v.categoria]?.nome}</span>
+                          <span className="video-titulo">{v.titulo}</span>
+                          <span className="video-meta">{v.parceiro_nome ? `${v.parceiro_nome} · ` : ""}{quando(v.criado_em)}</span>
+                        </span>
+                      </>
+                    );
+                    // aluno não abre o trancado; o treinador abre para conferir
+                    return v.trancado && !treinador
+                      ? <div key={v.id} className="video-card trancado" aria-label={`${v.titulo} (em breve)`}>{corpo}</div>
+                      : <Link key={v.id} href={`/aluno/forum/${v.id}`} className={`video-card${v.trancado ? " trancado" : ""}`}>{corpo}</Link>;
+                  })}
                 </div>
               )}
             </>

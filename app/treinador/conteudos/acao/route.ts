@@ -13,6 +13,12 @@ export async function POST(request: NextRequest) {
     return ir("?ok=apagado");
   }
 
+  if (form.get("acao") === "liberar" || form.get("acao") === "trancar") {
+    const { error } = await sessao.supabase.from("conteudos").update({ liberado: form.get("acao") === "liberar" }).eq("id", String(form.get("id") ?? ""));
+    if (error) return ir("?erro=sql");
+    return ir(`?ok=${form.get("acao") === "liberar" ? "liberado" : "trancado"}`);
+  }
+
   const categoria = String(form.get("categoria") ?? "") as CategoriaForum;
   const titulo = String(form.get("titulo") ?? "").trim();
   const yt = idYoutube(String(form.get("link") ?? ""));
@@ -29,6 +35,7 @@ export async function POST(request: NextRequest) {
     descricao: String(form.get("descricao") ?? "").trim() || null,
     parceiro_nome: String(form.get("parceiro_nome") ?? "").trim() || null,
     parceiro_instagram: insta || null,
+    ...(form.get("liberado") === "nao" ? { liberado: false } : {}),
   });
   if (error) {
     console.error("publicar conteudo", error);

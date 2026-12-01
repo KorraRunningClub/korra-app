@@ -10,7 +10,8 @@ const MSG: Record<string, string> = {
   link: "Não reconhecemos o link do YouTube. Copie o link do vídeo (ex.: https://youtu.be/abc123xyz00).",
   titulo: "Escreva um título com pelo menos 3 letras.",
   categoria: "Escolha a categoria.",
-  erro: "Não conseguimos salvar. Tente de novo.",
+  erro: "Não conseguimos salvar. Tente de novo. (Se escolheu Trancado, confira se rodou o SQL 0039.)",
+  sql: "Falta rodar o SQL dos conteúdos trancados (0039) no Supabase.",
 };
 
 export default async function ConteudosAdmin({
@@ -25,7 +26,7 @@ export default async function ConteudosAdmin({
   const { erro, ok } = await searchParams;
 
   const { data: lista } = await supabase.from("conteudos")
-    .select("id, aba, categoria, titulo, youtube_id, parceiro_nome, criado_em")
+    .select("*")
     .order("criado_em", { ascending: false });
 
   return (
@@ -36,9 +37,9 @@ export default async function ConteudosAdmin({
           <div className="eyebrow">Painel do treinador</div>
           <h1 style={{ marginTop: 14 }}>Vídeos do fórum</h1>
           <p style={{ marginTop: 12 }}>
-            Suba o vídeo no YouTube como <b>“Não listado”</b>, copie o link e cole aqui. Ele aparece na hora para os alunos ativos.
+            Suba o vídeo no YouTube como <b>“Não listado”</b>, copie o link e cole aqui. Escolha se ele já fica <b>liberado</b> ou <b>trancado</b> (com cadeado, “Em breve”).
           </p>
-          {ok && <p className="msg" style={{ marginTop: 16 }}>{ok === "apagado" ? "Vídeo removido." : "Vídeo publicado!"}</p>}
+          {ok && <p className="msg" style={{ marginTop: 16 }}>{ok === "apagado" ? "Vídeo removido." : ok === "liberado" ? "Vídeo liberado: os alunos já podem assistir." : ok === "trancado" ? "Vídeo trancado: os alunos veem o cadeado." : "Vídeo publicado!"}</p>}
           {erro && <p className="msg erro" style={{ marginTop: 16 }}>{MSG[erro] ?? "Algo deu errado."}</p>}
 
           <div className="despesas-grid" style={{ marginTop: 24 }}>
@@ -80,6 +81,11 @@ export default async function ConteudosAdmin({
                 <label htmlFor="c-insta">Instagram do parceiro (opcional)</label>
                 <input id="c-insta" name="parceiro_instagram" maxLength={40} placeholder="@perfil" />
               </div>
+              <fieldset className="field liberar-escolha">
+                <legend>Como publicar</legend>
+                <label><input type="radio" name="liberado" value="sim" defaultChecked /> <b>Liberado</b>: os alunos já assistem</label>
+                <label><input type="radio" name="liberado" value="nao" /> <b>Trancado</b> 🔒: aparece com cadeado e “Em breve”</label>
+              </fieldset>
               <button className="btn btn-primary" type="submit">Publicar vídeo →</button>
             </form>
 
@@ -93,12 +99,18 @@ export default async function ConteudosAdmin({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={thumb(v.youtube_id)} alt="" loading="lazy" />
                       <div style={{ minWidth: 0 }}>
-                        <Link href={`/aluno/forum/${v.id}`}><b>{v.titulo}</b></Link>
+                        <Link href={`/aluno/forum/${v.id}`}><b>{v.titulo}</b></Link>{" "}
+                        <span className={`pill-lib ${v.liberado === false ? "trancado" : "liberado"}`}>{v.liberado === false ? "🔒 Trancado" : "Liberado"}</span>
                         <div className="sub">
                           {CATEGORIAS_FORUM[v.categoria as CategoriaForum]?.nome}
                           {v.parceiro_nome ? ` · ${v.parceiro_nome}` : ""} · {quando(v.criado_em)}
                         </div>
                       </div>
+                      <form action="/treinador/conteudos/acao" method="post">
+                        <input type="hidden" name="acao" value={v.liberado === false ? "liberar" : "trancar"} />
+                        <input type="hidden" name="id" value={v.id} />
+                        <button className="btn btn-ghost btn-mini" type="submit">{v.liberado === false ? "Liberar" : "Trancar"}</button>
+                      </form>
                       <form action="/treinador/conteudos/acao" method="post">
                         <input type="hidden" name="acao" value="apagar" />
                         <input type="hidden" name="id" value={v.id} />
