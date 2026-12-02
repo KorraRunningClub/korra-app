@@ -77,7 +77,7 @@ export default async function AlunoPage({
             </div>
             <div className="tile">
               <span className="k">Fórum</span>
-              <span>Técnica, força e pliometria e as dicas dos nossos parceiros.</span>
+              <span>Comece por aqui, técnica e os complementares: fisioterapia, nutrição e força.</span>
               <a className="link-mapa" href="/aluno/forum">Ver conteúdos →</a>
             </div>
             <div className="tile">

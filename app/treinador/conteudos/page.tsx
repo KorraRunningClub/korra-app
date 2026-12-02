@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessao } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/AppHeader";
-import { CATEGORIAS_FORUM, type CategoriaForum, quando, thumb } from "@/lib/forum";
+import { ABAS, CATEGORIAS_FORUM, type Aba, type CategoriaForum, quando, thumb } from "@/lib/forum";
 
 export const metadata = { title: "Publicar vídeos · Korrá Running Club" };
 
@@ -49,16 +49,13 @@ export default async function ConteudosAdmin({
                 <label htmlFor="c-categoria">Onde publicar</label>
                 <select id="c-categoria" name="categoria" required defaultValue="">
                   <option value="" disabled>Escolha</option>
-                  <optgroup label="Conteúdos">
-                    <option value="tecnica">Técnica e educativos</option>
-                    <option value="forca">Força e pliometria</option>
-                  </optgroup>
-                  <optgroup label="Dicas">
-                    <option value="fisioterapia">Fisioterapia</option>
-                    <option value="nutricao">Nutrição</option>
-                    <option value="massoterapia">Massoterapia</option>
-                    <option value="provas">Provas e equipamentos</option>
-                  </optgroup>
+                  {(Object.keys(ABAS) as Aba[]).map((a) => (
+                    <optgroup key={a} label={ABAS[a]}>
+                      {(Object.entries(CATEGORIAS_FORUM) as [CategoriaForum, (typeof CATEGORIAS_FORUM)[CategoriaForum]][])
+                        .filter(([, c]) => c.aba === a && !c.oculta)
+                        .map(([k, c]) => <option key={k} value={k}>{c.nome}</option>)}
+                    </optgroup>
+                  ))}
                 </select>
               </div>
               <div className="field">

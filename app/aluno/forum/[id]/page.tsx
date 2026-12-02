@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSessao } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/AppHeader";
-import { CATEGORIAS_FORUM, type CategoriaForum, nomeCurto, quando } from "@/lib/forum";
+import { ABAS, CATEGORIAS_FORUM, type Aba, type CategoriaForum, nomeCurto, quando } from "@/lib/forum";
 
 type Comentario = {
   id: string; pai_id: string | null; texto: string; criado_em: string;
@@ -82,7 +82,7 @@ export default async function VideoPage({
       <AppHeader nome={perfil?.nome ?? user.email} treinador={treinador} />
       <main className="app-shell">
         <div className="wrap video-pagina">
-          <Link className="voltar" href={`/aluno/forum?aba=${v.aba}`}>← Voltar para {v.aba === "dicas" ? "Dicas" : "Conteúdos"}</Link>
+          <Link className="voltar" href={`/aluno/forum?aba=${v.aba}`}>← Voltar para {ABAS[v.aba as Aba] ?? "o Fórum"}</Link>
           <div className="eyebrow" style={{ marginTop: 18 }}>{CATEGORIAS_FORUM[v.categoria as CategoriaForum]?.nome}</div>
           <h1 className="video-h1">{v.titulo}</h1>
           {v.parceiro_nome && (

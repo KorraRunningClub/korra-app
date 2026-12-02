@@ -1,15 +1,18 @@
-export const ABAS = { conteudos: "Conteúdos", dicas: "Dicas" } as const;
+export const ABAS = { conteudos: "Principal", dicas: "Complementares" } as const;
 export type Aba = keyof typeof ABAS;
 
-export const CATEGORIAS_FORUM = {
+type InfoCategoria = { nome: string; aba: Aba; oculta?: boolean };
+// "oculta": não aparece mais como opção, mas os vídeos antigos continuam aparecendo em "Todos"
+const CATS = {
   comece: { nome: "Comece por aqui", aba: "conteudos" },
   tecnica: { nome: "Técnica e educativos", aba: "conteudos" },
-  forca: { nome: "Força e pliometria", aba: "conteudos" },
   fisioterapia: { nome: "Fisioterapia", aba: "dicas" },
   nutricao: { nome: "Nutrição", aba: "dicas" },
-  massoterapia: { nome: "Massoterapia", aba: "dicas" },
-  provas: { nome: "Provas e equipamentos", aba: "dicas" },
-} as const;
+  forca: { nome: "Força", aba: "dicas" },
+  massoterapia: { nome: "Massoterapia", aba: "dicas", oculta: true },
+  provas: { nome: "Provas e equipamentos", aba: "dicas", oculta: true },
+} satisfies Record<string, InfoCategoria>;
+export const CATEGORIAS_FORUM: Record<keyof typeof CATS, InfoCategoria> = CATS;
 export type CategoriaForum = keyof typeof CATEGORIAS_FORUM;
 
 /** Extrai o ID de um link do YouTube (watch, youtu.be, shorts, embed). */

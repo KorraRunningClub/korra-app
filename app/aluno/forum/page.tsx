@@ -24,7 +24,7 @@ export default async function ForumPage({
   const liberado = perfil?.status === "ativo" || treinador;
   const q = await searchParams;
   const aba: Aba = q.aba === "dicas" ? "dicas" : "conteudos";
-  const cats = Object.entries(CATEGORIAS_FORUM).filter(([, c]) => c.aba === aba) as [CategoriaForum, { nome: string }][];
+  const cats = Object.entries(CATEGORIAS_FORUM).filter(([, c]) => c.aba === aba && !c.oculta) as [CategoriaForum, { nome: string }][];
   const cat = cats.find(([k]) => k === q.cat)?.[0];
 
   let itens: Conteudo[] = [];
@@ -53,11 +53,11 @@ export default async function ForumPage({
       <main className="app-shell">
         <div className="wrap">
           <div className="eyebrow">Fórum Korrá</div>
-          <h1 style={{ marginTop: 14 }}>{aba === "dicas" ? "Dicas" : "Conteúdos"}</h1>
+          <h1 style={{ marginTop: 14 }}>{ABAS[aba]}</h1>
           <p style={{ marginTop: 12 }}>
             {aba === "dicas"
-              ? "Fisioterapia, nutrição, massoterapia e tudo sobre provas e equipamentos, com os nossos parceiros."
-              : "Técnica de corrida, educativos e o trabalho de força que faz você correr melhor."}
+              ? "Fisioterapia, nutrição e força: o que complementa a sua corrida, com os nossos parceiros."
+              : "O essencial da Korrá. Novo por aqui? Comece pelo “Comece por aqui”."}
           </p>
 
           {!liberado ? (
