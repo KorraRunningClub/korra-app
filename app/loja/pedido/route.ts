@@ -77,6 +77,18 @@ export async function POST(request: NextRequest) {
       pecas.map((p) => ({ pedido_id: pedidoId, estoque_item_id: idPorNome.get(nomeEstoque(p)) ?? null, descricao: nomeEstoque(p) })),
     );
     if (error) throw error;
+    // avisa o treinador no sininho (se falhar, o pedido continua valendo)
+    try {
+      const { data: treinadores } = await admin.from("perfis").select("id").eq("papel", "treinador");
+      const valor = (Math.round(item.preco * qtd * 100) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const pecasTxt = pecas.filter((p) => p.tipo === "camiseta").map(nomeEstoque).join(", ");
+      if (treinadores?.length) await admin.from("notificacoes").insert(treinadores.map((t) => ({
+        dono: t.id, chave: `pedido:${pedidoId}`,
+        titulo: `🛒 Novo pedido #${codigo}: ${qtd}x ${item.nome}`,
+        texto: `${nome}${telefone ? ` · ${telefone}` : ""} · ${valor}${pecasTxt ? ` · ${pecasTxt}` : ""}. Aguardando o Pix.`.slice(0, 500),
+        link: "/treinador/loja#pedidos",
+      })));
+    } catch (e) { console.error("aviso pedido", e); }
     return NextResponse.redirect(mensagemPedido({ codigo, item, qtd, pecas, nome, obs }), { status: 303 });
   } catch (e) {
     console.error("pedido loja", e);

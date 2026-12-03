@@ -1129,3 +1129,6 @@ footer.escuro{--bg:var(--verde-2)}
 .uni-tema table th{color:var(--uni-muted)}
 .uni-tema .ciclo-barra span{background:var(--uni-brilho)}
 @media (max-width:640px){.uni-pista{opacity:.2}}
+/* fundo da página inteira e faixa do topo do iPhone também escuros na área do aluno */
+html:has(.uni-tema),body:has(.uni-tema){background:#060a06}
+body:has(.uni-tema)::before{background:#060a06}
