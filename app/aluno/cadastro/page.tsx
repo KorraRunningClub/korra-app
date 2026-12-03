@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSessao } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/AppHeader";
 import { FormCadastro, type DadosCadastro } from "./FormCadastro";
+import { FotoFundo } from "@/components/FotoFundo";
 
 export const metadata = { title: "Meu cadastro · Korrá Running Club" };
 
@@ -27,6 +28,8 @@ export default async function CadastroPage({
     .eq("id", user.id)
     .single<DadosCadastro>();
 
+  const { data: foto } = await supabase.from("perfis").select("foto_fundo").eq("id", user.id).maybeSingle<{ foto_fundo: string | null }>();
+  const fotoUrl = foto?.foto_fundo ? (await supabase.storage.from("fotos").createSignedUrl(foto.foto_fundo, 3600)).data?.signedUrl ?? null : null;
   const dados: DadosCadastro = data ?? {
     nome: null, telefone: null, data_nascimento: null, objetivo: null,
     responsavel_nome: null, responsavel_telefone: null,
@@ -47,6 +50,7 @@ export default async function CadastroPage({
                 : "Antes de começar, conta pra gente um pouco sobre você. Leva menos de 1 minuto."}
             </p>
           </div>
+          <FotoFundo uid={user.id} atual={fotoUrl} />
           <FormCadastro dados={dados} />
 
           {dados.cadastro_completo && (
