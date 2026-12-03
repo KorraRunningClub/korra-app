@@ -1146,3 +1146,13 @@ body:has(.uni-tema)::before{background:#060a06}
 .uni-tema .pill-lib.liberado{background:rgba(159,211,143,.18);color:var(--uni-brilho)}
 .uni-tema .pill-lib.trancado{background:rgba(254,210,97,.16);color:var(--amarelo)}
 .uni-tema .msg.erro{background:rgba(214,69,65,.18);color:#ffb3a8}
+/* caixinha com a foto do aluno no topo */
+.avatar-topo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;padding:3px 12px 3px 3px;border:1px solid var(--line);border-radius:999px}
+.avatar-topo:hover{border-color:var(--amarelo)}
+.avatar-topo .aluno{opacity:.9}
+.avatar-img{position:relative;width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--verde) center/cover;color:var(--creme);font-family:var(--f-label);font-weight:700;font-size:14px;letter-spacing:.04em}
+.avatar-img i{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--amarelo);color:var(--tinta);font-style:normal;font-size:10px;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.avatar-topo:hover .avatar-img i,.avatar-topo:focus-visible .avatar-img i{opacity:1}
+@media (hover:none){.avatar-img i{opacity:1}}
+@media (max-width:900px){.avatar-topo{padding:2px;border-color:transparent}}
+.foto-fundo-previa.redonda{width:120px;aspect-ratio:1;border-radius:50%}

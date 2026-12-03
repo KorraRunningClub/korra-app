@@ -28,8 +28,9 @@ export default async function CadastroPage({
     .eq("id", user.id)
     .single<DadosCadastro>();
 
-  const { data: foto } = await supabase.from("perfis").select("foto_fundo").eq("id", user.id).maybeSingle<{ foto_fundo: string | null }>();
-  const fotoUrl = foto?.foto_fundo ? (await supabase.storage.from("fotos").createSignedUrl(foto.foto_fundo, 3600)).data?.signedUrl ?? null : null;
+  const { data: foto } = await supabase.from("perfis").select("*").eq("id", user.id).maybeSingle<{ foto_fundo?: string | null; foto_perfil?: string | null }>();
+  const assinar = async (c?: string | null) => (c ? (await supabase.storage.from("fotos").createSignedUrl(c, 3600)).data?.signedUrl ?? null : null);
+  const [fotoUrl, perfilUrl] = await Promise.all([assinar(foto?.foto_fundo), assinar(foto?.foto_perfil)]);
   const dados: DadosCadastro = data ?? {
     nome: null, telefone: null, data_nascimento: null, objetivo: null,
     responsavel_nome: null, responsavel_telefone: null,
@@ -50,6 +51,7 @@ export default async function CadastroPage({
                 : "Antes de começar, conta pra gente um pouco sobre você. Leva menos de 1 minuto."}
             </p>
           </div>
+          <FotoFundo uid={user.id} atual={perfilUrl} tipo="perfil" />
           <FotoFundo uid={user.id} atual={fotoUrl} />
           <FormCadastro dados={dados} />
 

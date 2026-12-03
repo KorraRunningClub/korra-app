@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { SinoAvisos } from "./SinoAvisos";
+import { AvatarTopo } from "./AvatarTopo";
 
 export function AppHeader({ nome, treinador }: { nome?: string | null; treinador?: boolean }) {
   return (
@@ -40,7 +41,7 @@ export function AppHeader({ nome, treinador }: { nome?: string | null; treinador
         </ul>
         <div className="nav-cta">
           {treinador && <SinoAvisos />}
-          {nome && <span className="aluno">{nome}</span>}
+          {nome && <AvatarTopo nome={nome} />}
           <form action="/sair" method="post">
             <button className="btn btn-ghost" type="submit">Sair</button>
           </form>
