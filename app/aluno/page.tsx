@@ -4,8 +4,6 @@ import { getSessao } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/AppHeader";
 import { TabelaZonas } from "@/components/TabelaZonas";
 import { IconeHorario } from "@/components/IconeHorario";
-import { UniversoFx } from "@/components/universo/UniversoFx";
-import { Pista } from "@/components/universo/Pista";
 import { TESTES, calcularZonas, mmss, type Teste } from "@/lib/zonas";
 import { hojeSP, mes, semana } from "@/lib/semana";
 import { semestre } from "@/lib/semestral";
@@ -67,7 +65,7 @@ export default async function AlunoPage({
   const [teste, foto, doMes, daSemana, ultimas, extras, seqs, inscs, conteudo, progresso] = await Promise.all([
     supabase.from("testes_zonas").select("teste, data, tempo_s").eq("user_id", user.id)
       .order("data", { ascending: false }).order("criado_em", { ascending: false }).limit(1).maybeSingle<{ teste: Teste; data: string; tempo_s: number }>(),
-    extra?.foto_fundo ? supabase.storage.from("fotos").createSignedUrl(extra.foto_fundo, 3600) : Promise.resolve(null),
+    Promise.resolve(extra?.foto_fundo ?? null),
     supabase.from("atividades").select("distancia_m").eq("user_id", user.id).gte("inicio_local", m.inicio).lt("inicio_local", m.fim),
     supabase.from("atividades").select("distancia_m").eq("user_id", user.id).gte("inicio_local", sem.inicio).lt("inicio_local", sem.fim),
     supabase.from("atividades").select("id, inicio_local, distancia_m, tempo_mov_s, nome").eq("user_id", user.id).order("inicio_local", { ascending: false }).limit(4),
@@ -80,7 +78,7 @@ export default async function AlunoPage({
   ]);
   const ultTeste = teste.data;
   const zonas = ultTeste ? calcularZonas(ultTeste.teste, ultTeste.tempo_s) : null;
-  const fotoUrl = foto && "data" in foto ? foto.data?.signedUrl ?? null : null;
+  const temFoto = Boolean(foto);
   const kmMes = (doMes.data ?? []).reduce((a, x) => a + Number(x.distancia_m), 0);
   const corridasMes = (doMes.data ?? []).length;
   const kmSemana = (daSemana.data ?? []).reduce((a, x) => a + Number(x.distancia_m), 0);
@@ -117,14 +115,7 @@ export default async function AlunoPage({
   ].sort((a, b) => b.quando.localeCompare(a.quando)).slice(0, 4);
 
   return (
-    <div className="escuro uni-tema">
-      <div className="uni-fundo" aria-hidden="true">
-        <div className="uni-ceu" />
-        {fotoUrl && <div className="uni-foto" style={{ backgroundImage: `url("${fotoUrl}")` }} />}
-        <div className="uni-planeta" />
-        <Pista />
-      </div>
-      <UniversoFx />
+    <>
       <AppHeader nome={perfil?.nome ?? user.email} treinador={perfil?.papel === "treinador"} />
       <main className="app-shell uni-main">
         <div className="wrap">
@@ -139,7 +130,7 @@ export default async function AlunoPage({
                 <Link className="uni-btn cheio" href={alvo ? "/aluno/provas" : "/aluno/ranking"}>{alvo ? "Ver meu ciclo ↗" : "Ver o ranking ↗"}</Link>
                 <a className="uni-btn" href="#zonas">Minhas zonas ▷</a>
               </div>
-              {!fotoUrl && <p className="uni-dica"><Link href="/aluno/cadastro">+ Colocar uma foto sua no fundo</Link></p>}
+              {!temFoto && <p className="uni-dica"><Link href="/aluno/cadastro">+ Colocar uma foto sua no fundo</Link></p>}
             </div>
 
             <div className="uni-orbita">
@@ -263,6 +254,6 @@ export default async function AlunoPage({
           </section>
         </div>
       </main>
-    </div>
+    </>
   );
 }
