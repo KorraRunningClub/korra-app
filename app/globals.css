@@ -1132,3 +1132,17 @@ footer.escuro{--bg:var(--verde-2)}
 /* fundo da página inteira e faixa do topo do iPhone também escuros na área do aluno */
 html:has(.uni-tema),body:has(.uni-tema){background:#060a06}
 body:has(.uni-tema)::before{background:#060a06}
+/* painel do treinador no tema universo */
+.uni-tema .modal{background:#0d150d;color:var(--creme);border:1px solid var(--uni-borda)}
+.uni-tema .modal-fundo{background:rgba(0,0,0,.6)}
+.uni-tema .ag-dia-cab.hoje b{color:var(--tinta)}
+.uni-tema .arrastar-menu{background:#0d150d;color:var(--creme)}
+.uni-tema .bib-card,.uni-tema .pasta,.uni-tema .met-fase,.uni-tema .carga,.uni-tema .faq-met details,.uni-tema .lixeira-lista li,.uni-tema .pedido-card,.uni-tema .admin-videos li{background:rgba(8,13,8,.58);border-color:var(--uni-borda)}
+.uni-tema .pasta.sub{background:rgba(233,232,214,.04)}
+.uni-tema .met-fase-n{background:var(--uni-brilho);color:var(--tinta)}
+.uni-tema .q-linha b{color:var(--uni-brilho)}
+.uni-tema .dist-aba{border-color:var(--uni-brilho);color:var(--uni-brilho)}
+.uni-tema .dist-aba.ativa{background:var(--uni-brilho);color:var(--tinta)}
+.uni-tema .pill-lib.liberado{background:rgba(159,211,143,.18);color:var(--uni-brilho)}
+.uni-tema .pill-lib.trancado{background:rgba(254,210,97,.16);color:var(--amarelo)}
+.uni-tema .msg.erro{background:rgba(214,69,65,.18);color:#ffb3a8}

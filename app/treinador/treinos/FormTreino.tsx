@@ -46,7 +46,7 @@ export function FormTreino({ treino, fase, dist = "10k", atleta, voltar, tipoIni
       <input type="hidden" name="acao" value={treino ? "editar" : "criar"} />
       {treino && <input type="hidden" name="id" value={treino.id} />}
       {atleta && <input type="hidden" name="atleta" value={atleta} />}
-      <div className="linha-campos" style={{ gridTemplateColumns: "1fr 1fr 1fr 1fr" }}>
+      <div className="linha-campos" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
         <div className="field"><label htmlFor="b-dist">Distância</label>
           <select id="b-dist" name="dist" defaultValue={treino?.distancia ?? dist}>{Object.entries(DISTANCIAS_TREINO).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
         </div>
