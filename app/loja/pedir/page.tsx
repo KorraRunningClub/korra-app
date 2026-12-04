@@ -37,7 +37,7 @@ export default async function PedirPage({ searchParams }: { searchParams: Promis
           <div className="eyebrow" style={{ marginTop: 18 }}>Loja Korrá</div>
           <h1 style={{ marginTop: 10 }}>Fazer pedido</h1>
           <p className="regra" style={{ marginTop: 10 }}>
-            Escolha as peças e clique em enviar: o pedido fica registrado e abre o WhatsApp com a mensagem pronta. É só mandar.
+            Escolha as peças e clique em fazer pedido: ele fica registrado e, na tela seguinte, você abre o WhatsApp com a mensagem pronta.
           </p>
           {erro && <p className="msg erro" style={{ marginTop: 16 }}>{ERRO[erro] ?? "Algo deu errado."}</p>}
           <FormPedido itemInicial={item.id} nome={sessao?.perfil?.nome ?? ""} telefone={telefone} disp={disp} />

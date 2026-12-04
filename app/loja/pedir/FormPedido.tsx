@@ -129,7 +129,7 @@ export function FormPedido({
         <button type="button" className="btn-link" onClick={copiar}>{copiado ? "Copiada!" : "Copiar chave"}</button>
       </div>
       {bloqueado && <p className="aviso-esgotado">Alguma peça do pedido está esgotada. Troque o tamanho ou o produto, ou chame o Arthur no WhatsApp (48) 98500-1468 para encomendar.</p>}
-      <button className="btn btn-primary" type="submit" disabled={bloqueado}>Enviar pedido pelo WhatsApp →</button>
+      <button className="btn btn-primary" type="submit" disabled={bloqueado}>Fazer pedido →</button>
       <p className="regra"><b>Pagamento somente via Pix</b>, na chave acima (Arthur Canônica). Depois de enviar o pedido, mande o comprovante na mesma conversa do WhatsApp. O pedido é confirmado quando o Arthur recebe o comprovante, e a entrega é combinada por lá.</p>
     </form>
   );

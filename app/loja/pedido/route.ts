@@ -89,7 +89,8 @@ export async function POST(request: NextRequest) {
         link: "/treinador/loja#pedidos",
       })));
     } catch (e) { console.error("aviso pedido", e); }
-    return NextResponse.redirect(mensagemPedido({ codigo, item, qtd, pecas, nome, obs }), { status: 303 });
+    const zap = mensagemPedido({ codigo, item, qtd, pecas, nome, obs });
+    return NextResponse.redirect(new URL(`/loja/obrigado?c=${codigo}&w=${encodeURIComponent(zap)}`, request.url), { status: 303 });
   } catch (e) {
     console.error("pedido loja", e);
     return volta("salvar");

@@ -1156,3 +1156,15 @@ body:has(.uni-tema)::before{background:#060a06}
 @media (hover:none){.avatar-img i{opacity:1}}
 @media (max-width:900px){.avatar-topo{padding:2px;border-color:transparent}}
 .foto-fundo-previa.redonda{width:120px;aspect-ratio:1;border-radius:50%}
+/* agradecimento depois do pedido */
+.obrigado{max-width:680px}
+.obrigado-selo{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:var(--amarelo);animation:obrigado-pulo .6s ease-out}
+@keyframes obrigado-pulo{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.obrigado-texto{font-size:19px;line-height:1.6;margin-top:14px}
+.obrigado-resumo{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:22px;padding:14px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--creme-2)}
+.obrigado-resumo b:last-child{margin-left:auto;font-size:20px}
+.obrigado-sub{font-size:clamp(22px,3vw,28px);margin-top:34px}
+.obrigado-passos{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:passo}
+.obrigado-passos li{counter-increment:passo;position:relative;padding:16px 18px 16px 62px;border:1.5px solid var(--line);border-radius:14px;display:grid;gap:8px;justify-items:start}
+.obrigado-passos li::before{content:counter(passo);position:absolute;left:18px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--verde);color:var(--creme);display:grid;place-items:center;font-weight:800}
+.obrigado-passos span{font-size:15px;word-break:break-word}
