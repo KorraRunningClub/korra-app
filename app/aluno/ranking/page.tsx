@@ -96,8 +96,8 @@ export default async function RankingPage({
   const montar = (linhas: Linha[], fmt: (l: Linha) => string) =>
     linhas.map((l) => ({ id: l.user_id, nome: nomeCurto(l.nome), valor: fmt(l), eu: l.user_id === user.id }));
   const boards: Board[] = [
-    { chave: "longa", aba: "Mais longa", titulo: "Corrida mais longa da semana", regra: "A maior corrida contínua da semana (até 2 min de pausa).", linhas: montar(ord(longa), km1) },
-    { chave: "rapida", aba: "Mais rápida", titulo: "Corrida mais rápida da semana", regra: "Melhor pace médio em corridas de 5 km ou mais.", linhas: montar(ord(rapida, true), (l) => pace(Number(l.valor))) },
+    { chave: "longa", aba: "Mais longa", titulo: "Corrida mais longa da semana", regra: "A maior corrida contínua da semana (até 2 min de pausa). Treino marcado como Intervalado vale mesmo com pausas.", linhas: montar(ord(longa), km1) },
+    { chave: "rapida", aba: "Mais rápida", titulo: "Corrida mais rápida da semana", regra: "Melhor pace médio em corridas de 5 km ou mais (até 2 min de pausa; Intervalado vale mesmo com pausas).", linhas: montar(ord(rapida, true), (l) => pace(Number(l.valor))) },
     { chave: "km", aba: "Km da semana", titulo: "Maior quilometragem da semana", regra: "Soma de todas as corridas da semana.", linhas: montar(ord(km), km1) },
     { chave: "mes", aba: "Km do mês", titulo: `Quilometragem de ${m.nome}`, regra: "Soma de todas as corridas do mês.", linhas: montar(ord(kmMes), km1) },
     {
