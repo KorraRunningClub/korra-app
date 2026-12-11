@@ -1198,3 +1198,6 @@ body:has(.uni-tema)::before{background:#060a06}
 .assist-vazio{margin:12px 2px;font-size:14px}
 .assist-rodape{margin:14px 2px 0;font-size:12.5px;color:rgba(233,232,214,.55)}
 @media (max-width:520px){.assist-painel{right:8px;left:8px;width:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px);max-height:72vh}}
+.carga-modo{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin-bottom:14px;flex-wrap:wrap}
+.carga-modo button{font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;border:0;background:none;color:inherit;cursor:pointer}
+.carga-modo button.on{background:var(--amarelo);color:var(--tinta)}
