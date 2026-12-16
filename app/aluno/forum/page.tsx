@@ -29,6 +29,7 @@ export default async function ForumPage({
 
   let itens: Conteudo[] = [];
   let trancados: Trancado[] = [];
+  let vistos = new Set<string>();
   if (liberado) {
     let consulta = supabase.from("conteudos")
       .select("*")
@@ -36,6 +37,8 @@ export default async function ForumPage({
     if (cat) consulta = consulta.eq("categoria", cat);
     const { data } = await consulta;
     itens = (data ?? []) as Conteudo[];
+    const { data: vv } = await supabase.from("videos_vistos").select("conteudo_id").eq("user_id", user.id).eq("concluido", true);
+    vistos = new Set((vv ?? []).map((x) => x.conteudo_id as string));
     if (!treinador) {
       const { data: tr } = await supabase.rpc("conteudos_trancados", { p_aba: aba });
       trancados = ((tr ?? []) as Trancado[]).filter((t) => !cat || t.categoria === cat);
@@ -102,7 +105,7 @@ export default async function ForumPage({
                           ) : <span className="play" aria-hidden="true">▶</span>}
                         </span>
                         <span className="video-info">
-                          <span className="video-cat">{CATEGORIAS_FORUM[v.categoria]?.nome}</span>
+                          <span className="video-cat">{CATEGORIAS_FORUM[v.categoria]?.nome}{vistos.has(v.id) && <span className="video-visto"> · ✓ Assistido</span>}</span>
                           <span className="video-titulo">{v.titulo}</span>
                           <span className="video-meta">{v.parceiro_nome ? `${v.parceiro_nome} · ` : ""}{quando(v.criado_em)}</span>
                         </span>

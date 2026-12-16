@@ -7,6 +7,7 @@ export const CATEGORIAS_CONQUISTA: Record<string, { nome: string; descricao: str
   corrida: { nome: "Corrida", descricao: "Contam as corridas que chegam do Strava, pelo horário de início." },
   complementares: { nome: "Trabalhos complementares", descricao: "Contam os treinos complementares (musculação, yoga, pilates etc.) que chegam do Strava, pelas categorias marcadas em \"Minhas últimas atividades\". Musculação conta sozinha como força; yoga e pilates contam como flexibilidade." },
   provas: { nome: "Provas", descricao: "Contam as provas concluídas na área de Provas (com o tempo oficial lançado). Para O Viajante, vale o estado da prova comparado com o estado onde você mora (dá para ajustar na área de Provas)." },
+  conteudos: { nome: "Conteúdos", descricao: "Contam os vídeos do Fórum assistidos até o fim (pelo menos 90% do vídeo tocado de verdade; pular não vale)." },
   comunidade: { nome: "Comunidade", descricao: "Cada post no Diz Aí vale 10 pontos (conta 1 post por dia). Os pontos ficam guardados mesmo depois que o post some." },
 };
 
@@ -31,6 +32,9 @@ export const CONQUISTAS: Conquista[] = [
   { id: "provas-25", categoria: "provas", nome: "Meia e mais um pouco", meta: 25, unidade: "provas", nivel: "ouro" },
   { id: "provas-40", categoria: "provas", nome: "Galgo", meta: 40, unidade: "provas", nivel: "platina" },
   { id: "provas-50", categoria: "provas", nome: "A vida começa depois dos 50", meta: 50, unidade: "provas", nivel: "diamante" },
+  { id: "videos-5", categoria: "conteudos", nome: "Corredor aplicado", meta: 5, unidade: "vídeos", nivel: "bronze", conta: "videos", regra: "5 vídeos do Fórum assistidos até o fim" },
+  { id: "videos-15", categoria: "conteudos", nome: "Corredor inteligente", meta: 15, unidade: "vídeos", nivel: "prata", conta: "videos", regra: "15 vídeos do Fórum assistidos até o fim" },
+  { id: "videos-30", categoria: "conteudos", nome: "Elite do conteúdo", meta: 30, unidade: "vídeos", nivel: "ouro", conta: "videos", regra: "30 vídeos do Fórum assistidos até o fim" },
   { id: "influencer", categoria: "comunidade", nome: "Influencer da turma", meta: 500, unidade: "pontos", nivel: "ouro", conta: "pontos_diz_ai", regra: "500 pontos no Diz Aí (50 dias postando)", figura: "influencer" },
   { id: "viajante", categoria: "provas", nome: "O Viajante", meta: 1, unidade: "prova", nivel: "especial", conta: "provas_fora", regra: "1 prova fora do seu estado", figura: "viajante" },
 ];

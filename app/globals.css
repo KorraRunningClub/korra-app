@@ -1213,3 +1213,10 @@ body:has(.uni-tema)::before{background:#060a06}
 .anexo-ic{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#D64541;color:#fff;font-weight:800;font-size:12px}
 .anexo-foto{display:block;margin:8px 0 4px;max-width:360px}
 .anexo-foto img{width:100%;border-radius:12px;display:block}
+/* progresso dos vídeos */
+.video-progresso{margin-top:10px;font-size:14px;opacity:.85;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.video-progresso.ok{color:#9fd38f;opacity:1;font-weight:600}
+.video-progresso .barrinha{flex:1;min-width:120px;max-width:260px;height:6px;border-radius:3px;background:rgba(233,232,214,.15);overflow:hidden}
+.video-progresso .barrinha span{display:block;height:100%;background:var(--amarelo)}
+.video-visto{color:#9fd38f}
+.player > div,.player iframe{width:100%;height:100%;border:0;display:block}

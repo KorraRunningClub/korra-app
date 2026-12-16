@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSessao } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/AppHeader";
 import { FormComentario } from "./FormComentario";
+import { PlayerVideo } from "./PlayerVideo";
 import { ABAS, CATEGORIAS_FORUM, type Aba, type CategoriaForum, nomeCurto, quando } from "@/lib/forum";
 
 type Comentario = {
@@ -81,7 +82,10 @@ export default async function VideoPage({
 
   const { data: v } = await supabase.from("conteudos").select("*").eq("id", id).maybeSingle();
   if (!v) notFound();
-  const { data: lista } = await supabase.rpc("comentarios_do_conteudo", { p_conteudo: id });
+  const [{ data: lista }, { data: visto }] = await Promise.all([
+    supabase.rpc("comentarios_do_conteudo", { p_conteudo: id }),
+    supabase.from("videos_vistos").select("blocos, duracao_s, concluido").eq("user_id", user.id).eq("conteudo_id", id).maybeSingle<{ blocos: number[]; duracao_s: number; concluido: boolean }>(),
+  ]);
   const comentarios = (lista ?? []) as Comentario[];
   // links temporários (1 h) para os anexos
   const comAnexo = comentarios.filter((c) => c.anexo);
@@ -108,15 +112,7 @@ export default async function VideoPage({
             </p>
           )}
 
-          <div className="player">
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${v.youtube_id}?rel=0&modestbranding=1`}
-              title={v.titulo}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              loading="lazy"
-            />
-          </div>
+          <PlayerVideo conteudoId={id} youtubeId={v.youtube_id} titulo={v.titulo} pctInicial={visto ? Math.round(Math.min(1, (visto.blocos?.length ?? 0) / Math.max(1, Math.ceil(visto.duracao_s / 10))) * 100) : 0} concluidoInicial={Boolean(visto?.concluido)} />
           {v.descricao && <p className="video-descricao">{v.descricao}</p>}
 
           <section className="comentarios" id="comentarios">

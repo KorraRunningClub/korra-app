@@ -28,6 +28,9 @@ export default async function ConteudosAdmin({
   const { data: lista } = await supabase.from("conteudos")
     .select("*")
     .order("criado_em", { ascending: false });
+  const { data: vistosRaw } = await supabase.from("videos_vistos").select("conteudo_id").eq("concluido", true);
+  const vistosPor = new Map<string, number>();
+  for (const x of vistosRaw ?? []) vistosPor.set(x.conteudo_id as string, (vistosPor.get(x.conteudo_id as string) ?? 0) + 1);
 
   return (
     <>
@@ -100,7 +103,7 @@ export default async function ConteudosAdmin({
                         <span className={`pill-lib ${v.liberado === false ? "trancado" : "liberado"}`}>{v.liberado === false ? "🔒 Trancado" : "Liberado"}</span>
                         <div className="sub">
                           {CATEGORIAS_FORUM[v.categoria as CategoriaForum]?.nome}
-                          {v.parceiro_nome ? ` · ${v.parceiro_nome}` : ""} · {quando(v.criado_em)}
+                          {v.parceiro_nome ? ` · ${v.parceiro_nome}` : ""} · {quando(v.criado_em)} · 👁 {vistosPor.get(v.id) ?? 0} {(vistosPor.get(v.id) ?? 0) === 1 ? "aluno assistiu" : "alunos assistiram"}
                         </div>
                       </div>
                       <form action="/treinador/conteudos/acao" method="post">
