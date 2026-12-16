@@ -2,11 +2,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSessao } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/AppHeader";
+import { FormComentario } from "./FormComentario";
 import { ABAS, CATEGORIAS_FORUM, type Aba, type CategoriaForum, nomeCurto, quando } from "@/lib/forum";
 
 type Comentario = {
   id: string; pai_id: string | null; texto: string; criado_em: string;
   autor_nome: string; autor_treinador: boolean; meu: boolean;
+  anexo?: string | null; anexo_nome?: string | null; anexo_tipo?: string | null; anexo_url?: string | null;
 };
 
 const MSG: Record<string, string> = {
@@ -23,17 +25,25 @@ function Item({ c, treinador, conteudoId, respostas }: { c: Comentario; treinado
         {c.autor_treinador && <span className="pill">Treinador</span>}
         <span className="quando">{quando(c.criado_em)}</span>
       </div>
-      <p>{c.texto}</p>
+      {!(c.anexo && c.texto === `📎 ${c.anexo_nome}`) && <p>{c.texto}</p>}
+      {c.anexo_url && (
+        c.anexo_tipo?.startsWith("image/") ? (
+          <a className="anexo-foto" href={c.anexo_url} target="_blank" rel="noopener">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.anexo_url} alt={c.anexo_nome ?? "Foto anexada"} loading="lazy" />
+          </a>
+        ) : (
+          <a className="anexo-arquivo" href={c.anexo_url} target="_blank" rel="noopener">
+            <span className="anexo-ic" aria-hidden="true">{c.anexo_tipo === "application/pdf" ? "PDF" : "📄"}</span>
+            <span><b>{c.anexo_nome ?? "Anexo"}</b><small>Toque para abrir ou baixar</small></span>
+          </a>
+        )
+      )}
       <div className="comentario-acoes">
         {!c.pai_id && (
           <details>
             <summary>Responder</summary>
-            <form action="/aluno/forum/comentar" method="post" className="form-comentario">
-              <input type="hidden" name="conteudo_id" value={conteudoId} />
-              <input type="hidden" name="pai_id" value={c.id} />
-              <textarea name="texto" rows={2} maxLength={1000} required placeholder="Escreva sua resposta" />
-              <button className="btn btn-primary" type="submit">Responder</button>
-            </form>
+            <FormComentario conteudoId={conteudoId} paiId={c.id} podeAnexar={treinador} placeholder="Escreva sua resposta" botao="Responder" linhas={2} />
           </details>
         )}
         {(c.meu || treinador) && (
@@ -73,6 +83,12 @@ export default async function VideoPage({
   if (!v) notFound();
   const { data: lista } = await supabase.rpc("comentarios_do_conteudo", { p_conteudo: id });
   const comentarios = (lista ?? []) as Comentario[];
+  // links temporários (1 h) para os anexos
+  const comAnexo = comentarios.filter((c) => c.anexo);
+  if (comAnexo.length) {
+    const { data: urls } = await supabase.storage.from("anexos-forum").createSignedUrls(comAnexo.map((c) => c.anexo!), 3600);
+    comAnexo.forEach((c, i) => { c.anexo_url = urls?.[i]?.signedUrl ?? null; });
+  }
   const raiz = comentarios.filter((c) => !c.pai_id);
   const filhos = (pid: string) => comentarios.filter((c) => c.pai_id === pid);
   const insta = v.parceiro_instagram?.replace(/^@/, "");
@@ -105,11 +121,7 @@ export default async function VideoPage({
 
           <section className="comentarios" id="comentarios">
             <h2>Dúvidas e comentários{comentarios.length ? ` (${comentarios.length})` : ""}</h2>
-            <form action="/aluno/forum/comentar" method="post" className="form-comentario">
-              <input type="hidden" name="conteudo_id" value={id} />
-              <textarea name="texto" rows={3} maxLength={1000} required placeholder="Ficou com alguma dúvida? Pergunta aqui." />
-              <button className="btn btn-primary" type="submit">Comentar</button>
-            </form>
+            <FormComentario conteudoId={id} podeAnexar={treinador} placeholder={treinador ? "Escreva um comentário ou anexe um material para os alunos." : "Ficou com alguma dúvida? Pergunta aqui."} botao="Comentar" />
             {erro && <p className="msg erro">{MSG[erro] ?? "Algo deu errado."}</p>}
             {raiz.length === 0 ? (
               <p className="regra">Ninguém comentou ainda. Comece a conversa!</p>

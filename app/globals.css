@@ -1201,3 +1201,15 @@ body:has(.uni-tema)::before{background:#060a06}
 .carga-modo{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin-bottom:14px;flex-wrap:wrap}
 .carga-modo button{font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;border:0;background:none;color:inherit;cursor:pointer}
 .carga-modo button.on{background:var(--amarelo);color:var(--tinta)}
+/* anexos nos comentários do fórum */
+.form-comentario-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.form-comentario-linha .btn-primary{margin-left:auto}
+.btn-anexo{font-size:14px;padding:8px 14px}
+.anexo-escolhido{font-size:13.5px;opacity:.85;word-break:break-all}
+.anexo-arquivo{display:inline-flex;align-items:center;gap:12px;margin:8px 0 4px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;max-width:100%}
+.anexo-arquivo:hover{border-color:var(--amarelo)}
+.anexo-arquivo b{display:block;word-break:break-word}
+.anexo-arquivo small{display:block;font-size:12.5px;opacity:.65}
+.anexo-ic{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#D64541;color:#fff;font-weight:800;font-size:12px}
+.anexo-foto{display:block;margin:8px 0 4px;max-width:360px}
+.anexo-foto img{width:100%;border-radius:12px;display:block}
